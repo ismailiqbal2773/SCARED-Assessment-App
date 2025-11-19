@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCARED Anxiety Assessment | Professional Mental Health Screening</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6EE7B7 0%, #3B82F6 100%);
+            --calm-blue: #3B82F6;
+            --soft-green: #10B981;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 50%, #E0F2FE 100%);
+            color: #1E293B;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* Animated background */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #EFF6FF 0%, #F0F9FF 25%, #E0F2FE 50%, #DBEAFE 75%, #EFF6FF 100%);
+            background-size: 400% 400%;
+            animation: gentleGradient 20s ease infinite;
+        }
+        
+        @keyframes gentleGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .mesh-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: meshMove 25s ease-in-out infinite;
+        }
+        
+        @keyframes meshMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-40px, 30px) scale(0.9); }
+        }
+        
+        #particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: floatParticle 15s infinite;
+        }
+        
+        .particle.small { width: 4px; height: 4px; background: rgba(59, 130, 246, 0.4); }
+        .particle.medium { width: 8px; height: 8px; background: rgba(16, 185, 129, 0.3); }
+        .particle.large { width: 12px; height: 12px; background: rgba(139, 92, 246, 0.25); }
+        
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(var(--float-x, 100px)) scale(1); opacity: 0; }
+        }
+        
+        .grid-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridScroll 30s linear infinite;
+        }
+        
+        @keyframes gridScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+        
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        
+        .neo-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 24px;
+            box-shadow: 
+                0 8px 32px rgba(59, 130, 246, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .neo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.08), transparent);
+            animation: cardShine 4s infinite;
+        }
+        
+        @keyframes cardShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .holographic-header {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            position: relative;
+            background: linear-gradient(135deg, 
+                rgba(59, 130, 246, 0.08) 0%, 
+                rgba(16, 185, 129, 0.08) 50%,
+                rgba(139, 92, 246, 0.08) 100%);
+            border-radius: 24px 24px 0 0;
+        }
+        
+        .holographic-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: iconFloat 4s ease-in-out infinite;
+            box-shadow: 
+                0 20px 60px rgba(59, 130, 246, 0.3),
+                0 0 80px rgba(16, 185, 129, 0.2),
+                inset 0 2px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.03); }
+        }
+        
+        .holographic-icon::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            border-radius: 29px;
+            opacity: 0.2;
+            filter: blur(25px);
+            animation: gentlePulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(1.05); }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #1E40AF 0%, #059669 50%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            background-size: 200% auto;
+            animation: textShimmer 4s ease-in-out infinite;
+            margin-bottom: 0.5rem;
+        }
+        
+        @keyframes textShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .holographic-header p {
+            color: #475569;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        
+        .info-box {
+            background: rgba(59, 130, 246, 0.08);
+            border-left: 4px solid #3B82F6;
+            border-radius: 18px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .info-box h3 {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            font-weight: 700;
+            color: #1E293B;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-box p {
+            color: #475569;
+            line-height: 1.7;
+            font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+        }
+        
+        .progress-wrapper {
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        .progress-track {
+            height: 10px;
+            background: rgba(59, 130, 246, 0.12);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3B82F6 0%, #10B981 100%);
+            border-radius: 10px;
+            position: relative;
+            transition: width 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+            box-shadow: 
+                0 0 20px rgba(59, 130, 246, 0.4),
+                0 0 40px rgba(16, 185, 129, 0.2);
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.4) 50%, 
+                transparent 100%);
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #475569;
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        
+        .step-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+            padding: 0 1rem;
+        }
+        
+        .step-indicator {
+            width: clamp(40px, 8vw, 50px);
+            height: clamp(40px, 8vw, 50px);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            cursor: default;
+            color: #64748B;
+        }
+        
+        .step-indicator.completed {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-color: transparent;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+            transform: scale(1.05);
+            color: white;
+        }
+        
+        .step-indicator.active {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            border-color: transparent;
+            box-shadow: 
+                0 8px 24px rgba(59, 130, 246, 0.4),
+                0 0 40px rgba(59, 130, 246, 0.2);
+            transform: scale(1.1);
+            animation: activePulse 2s ease-in-out infinite;
+            color: white;
+        }
+        
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4), 0 0 40px rgba(59, 130, 246, 0.2); }
+            50% { box-shadow: 0 12px 32px rgba(59, 130, 246, 0.6), 0 0 60px rgba(59, 130, 246, 0.4); }
+        }
+        
+        .step-indicator.completed::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            animation: checkBounce 0.6s ease-out;
+        }
+        
+        @keyframes checkBounce {
+            0% { transform: scale(0) rotate(-180deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        
+        .question-container {
+            padding: 1.5rem;
+        }
+        
+        .cyber-question {
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid rgba(59, 130, 246, 0.15);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        .cyber-question::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 0;
+            background: linear-gradient(180deg, #3B82F6 0%, #10B981 100%);
+            transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .cyber-question:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+        
+        .cyber-question:hover::before {
+            height: 100%;
+        }
+        
+        .cyber-question.answered {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .question-number {
+            min-width: clamp(50px, 10vw, 60px);
+            height: clamp(50px, 10vw, 60px);
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            box-shadow: 
+                0 8px 24px rgba(59, 130, 246, 0.25),
+                inset 0 2px 0 rgba(255, 255, 255, 0.4);
+            position: relative;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .question-text {
+            flex: 1;
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            line-height: 1.6;
+            color: #1E293B;
+            font-weight: 500;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            position: relative;
+        }
+        
+        .options-grid > div {
+            position: relative;
+            overflow: visible;
+        }
+        
+        input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .radio-label {
+            display: block;
+            padding: 1.25rem 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-align: center;
+            overflow: visible;
+        }
+        
+        .radio-label:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+        }
+        
+        input[type="radio"]:checked + .radio-label {
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            border-color: transparent;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 12px 32px rgba(59, 130, 246, 0.3),
+                0 0 60px rgba(16, 185, 129, 0.2),
+                inset 0 2px 0 rgba(255, 255, 255, 0.4);
+        }
+        
+        input[type="radio"]:checked + .radio-label::after {
+            content: '✓';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.5);
+            animation: checkmarkPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            line-height: 1;
+            z-index: 10;
+        }
+        
+        @keyframes checkmarkPop {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        
+        .radio-label-main {
+            font-weight: 700;
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            margin-bottom: 0.4rem;
+            display: block;
+            position: relative;
+            z-index: 1;
+            color: #334155;
+        }
+        
+        input[type="radio"]:checked + .radio-label .radio-label-main {
+            color: white;
+        }
+        
+        .radio-label-sub {
+            font-size: clamp(0.75rem, 1.5vw, 0.85rem);
+            opacity: 0.8;
+            position: relative;
+            z-index: 1;
+            color: #64748B;
+        }
+        
+        input[type="radio"]:checked + .radio-label .radio-label-sub {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover:not(:disabled)::before {
+            width: 400px;
+            height: 400px;
+        }
+        
+        .btn > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: white;
+            box-shadow: 
+                0 12px 32px rgba(59, 130, 246, 0.3),
+                0 0 60px rgba(59, 130, 246, 0.15);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 16px 48px rgba(59, 130, 246, 0.4),
+                0 0 80px rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: #475569;
+            border: 2px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            box-shadow: 
+                0 12px 32px rgba(16, 185, 129, 0.3),
+                0 0 60px rgba(16, 185, 129, 0.15);
+        }
+        
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 16px 48px rgba(16, 185, 129, 0.4),
+                0 0 80px rgba(16, 185, 129, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .nav-buttons {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .input-wrapper {
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #334155;
+            font-size: clamp(1rem, 2vw, 1.1rem);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            color: #1E293B;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 
+                0 0 0 4px rgba(59, 130, 246, 0.1),
+                0 8px 24px rgba(59, 130, 246, 0.15);
+        }
+        
+        .input-field::placeholder {
+            color: #94A3B8;
+        }
+        
+        .message {
+            padding: 1.25rem 1.5rem;
+            border-radius: 16px;
+            margin-top: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: messageSlide 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            backdrop-filter: blur(20px);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+        }
+        
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            color: #DC2626;
+        }
+        
+        .message-success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            color: #059669;
+        }
+        
+        .loading-container {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+        }
+        
+        .loader-ring {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1.5rem;
+            border: 5px solid rgba(59, 130, 246, 0.15);
+            border-top: 5px solid #3B82F6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-container h3 {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .loading-container p {
+            color: #64748B;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+        }
+        
+        .completion-section {
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+        
+        .success-burst {
+            width: clamp(100px, 20vw, 140px);
+            height: clamp(100px, 20vw, 140px);
+            margin: 0 auto 2rem;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: burstPulse 2s ease-in-out infinite;
+            box-shadow: 
+                0 0 60px rgba(16, 185, 129, 0.4),
+                0 0 120px rgba(16, 185, 129, 0.2);
+        }
+        
+        @keyframes burstPulse {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 0 60px rgba(16, 185, 129, 0.4), 0 0 120px rgba(16, 185, 129, 0.2);
+            }
+            50% { 
+                transform: scale(1.1); 
+                box-shadow: 0 0 80px rgba(16, 185, 129, 0.6), 0 0 160px rgba(16, 185, 129, 0.3);
+            }
+        }
+        
+        .success-burst::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid rgba(16, 185, 129, 0.3);
+            border-radius: 50%;
+            animation: ripple 2s ease-out infinite;
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        
+        .completion-section h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #1E40AF 0%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        
+        .completion-section p {
+            color: #475569;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .completion-box {
+            background: rgba(16, 185, 129, 0.08);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            padding: 1.5rem;
+            border-radius: 18px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            max-width: 100%;
+        }
+        
+        .completion-box p {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            font-weight: 700;
+            color: #059669;
+            margin: 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 0 1rem;
+        }
+        
+        .section-title h2 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #1E40AF 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-title p {
+            color: #64748B;
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .step-content {
+            padding: 2rem 1rem;
+        }
+        
+        .user-info-section {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .holographic-header {
+                padding: 2rem 1rem;
+            }
+            
+            .holographic-icon {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .question-header {
+                flex-direction: row;
+                align-items: center;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .step-indicators {
+                gap: 0.5rem;
+            }
+            
+            .neo-card {
+                border-radius: 20px;
+            }
+            
+            .cyber-question {
+                padding: 1.25rem;
+            }
+            
+            .question-container {
+                padding: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .holographic-icon {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .question-number {
+                min-width: 45px;
+                height: 45px;
+            }
+            
+            .step-indicator {
+                width: 36px;
+                height: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="mesh-gradient"></div>
+        <div class="grid-background"></div>
+        <div id="particles"></div>
+    </div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="neo-card">
+            <div class="holographic-header">
+                <div class="holographic-icon">
+                    <svg width="60" height="60" fill="white" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.696 5.176-1.406 9-6.105 9-11.696 0-1.017-.123-2.016-.382-3.016z"/>
+                    </svg>
+                </div>
+                <h1 class="gradient-text">SCARED Assessment</h1>
+                <p>Screen for Child Anxiety Related Emotional Disorders</p>
+            </div>
+            
+            <div style="padding: 1.5rem;">
+                <div class="info-box">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
+                            📋
+                        </div>
+                        <h3>Instructions</h3>
+                    </div>
+                    <p>
+                        Use the scale (0 to 2) to describe how true each sentence has been for you over the <strong style="color: #3B82F6;">last 3 months</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="step-indicators" id="stepIndicators"></div>
+
+        <!-- Progress Bar -->
+        <div class="neo-card">
+            <div class="progress-wrapper">
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progressText">Step 1 of 6</div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form id="scaaredForm">
+            <div class="neo-card" id="stepContainer">
+                <!-- Steps will be inserted here -->
+            </div>
+
+            <!-- Navigation -->
+            <div class="neo-card nav-buttons">
+                <button type="button" id="prevButton" class="btn btn-secondary">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Previous
+                </button>
+                
+                <button type="button" id="nextButton" class="btn btn-primary">
+                    Next Section
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </button>
+                
+                <button type="submit" id="submitButton" class="btn btn-success hidden">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Generate Report
+                </button>
+            </div>
+
+            <!-- Loading -->
+            <div id="loadingIndicator" class="hidden">
+                <div class="neo-card loading-container">
+                    <div class="loader-ring"></div>
+                    <h3>Generating Your Report</h3>
+                    <p>Please wait while we compile your assessment...</p>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="messageBox" class="hidden"></div>
+        </form>
+    </div>
+
+    <script>
+        // ⚙️ STEP 1: CONFIGURE YOUR WEBHOOK URL
+        // Replace this with your n8n webhook URL
+        const WEBHOOK_URL = 'http://localhost:5678/webhook-test/scaRED-report';
+        
+        let currentStep = 1;
+        const totalSteps = 6;
+        
+        const questions = [
+            "When I feel frightened, it is hard to breathe.",
+            "I get headaches when I am at school.",
+            "I don't like to be with people I don't know well.",
+            "I get scared if I sleep away from home.",
+            "I worry about other people liking me.",
+            "When I get frightened, I feel like passing out.",
+            "I am nervous.",
+            "I follow my mother or father wherever they go.",
+            "People tell me that I look nervous.",
+            "I feel nervous with people I don't know well.",
+            "I get stomachaches at school.",
+            "When I get frightened, I feel like I am going crazy.",
+            "I worry about sleeping alone.",
+            "I worry about being as good as other kids.",
+            "When I get frightened, I feel like things are not real.",
+            "I have nightmares about something bad happening to my parents.",
+            "I worry about going to school.",
+            "When I get frightened, my heart beats fast.",
+            "I get shaky.",
+            "I have nightmares about something bad happening to me.",
+            "I worry about things working out for me.",
+            "When I get frightened, I sweat a lot.",
+            "I am a worrier.",
+            "I get really frightened for no reason at all.",
+            "I am afraid to be alone in the house.",
+            "It is hard for me to talk with people I don't know well.",
+            "When I get frightened, I feel like I am choking.",
+            "People tell me that I worry too much.",
+            "I don't like to be away from my family.",
+            "I am afraid of having anxiety (or panic) attacks.",
+            "I worry that something bad might happen to my parents.",
+            "I feel shy with people I don't know well.",
+            "I worry about what is going to happen in the future.",
+            "When I get frightened, I feel like throwing up.",
+            "I worry about how well I do things.",
+            "I am scared to go to school.",
+            "I worry about things that have already happened.",
+            "When I get frightened, I feel dizzy.",
+            "I feel nervous when I am with other children or adults and I have to do something while they watch me (for example: read aloud, speak, play a game, play a sport).",
+            "I feel nervous when I am going to parties, dances, or any place where there will be people that I don't know well.",
+            "I am shy."
+        ];
+        
+        const sections = [
+            { title: "Section 1", subtitle: "Questions 1 - 10", start: 0, end: 10 },
+            { title: "Section 2", subtitle: "Questions 11 - 20", start: 10, end: 20 },
+            { title: "Section 3", subtitle: "Questions 21 - 30", start: 20, end: 30 },
+            { title: "Section 4", subtitle: "Questions 31 - 41", start: 30, end: 41 }
+        ];
+
+        const responseOptions = [
+            { value: 0, text: 'Not True', subtitle: 'Hardly Ever' },
+            { value: 1, text: 'Somewhat True', subtitle: 'Sometimes' },
+            { value: 2, text: 'Very True', subtitle: 'Often' },
+        ];
+
+        // Create particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const sizes = ['small', 'medium', 'large'];
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = `particle ${sizes[Math.floor(Math.random() * sizes.length)]}`;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.setProperty('--float-x', (Math.random() * 200 - 100) + 'px');
+                container.appendChild(particle);
+            }
+        }
+
+        // Create step indicators
+        function createStepIndicators() {
+            const container = document.getElementById('stepIndicators');
+            for (let i = 1; i <= totalSteps; i++) {
+                const indicator = document.createElement('div');
+                indicator.className = 'step-indicator';
+                indicator.id = `step-ind-${i}`;
+                indicator.textContent = i;
+                container.appendChild(indicator);
+            }
+        }
+
+        function renderQuestionSteps() {
+            const container = document.getElementById('stepContainer');
+            
+            // Step 1: Introduction
+            container.innerHTML = `
+                <div id="step-1" class="step-content">
+                    <div class="section-title">
+                        <h2>Welcome! Let's Begin</h2>
+                        <p>Please provide your information to start the assessment</p>
+                    </div>
+                    
+                    <div class="user-info-section">
+                        <div class="input-wrapper">
+                            <label class="input-label">Your Name <span style="color: #f87171;">*</span></label>
+                            <input type="text" id="studentName" name="Student Name" required class="input-field" placeholder="Enter your full name">
+                        </div>
+                        
+                        <div class="input-wrapper">
+                            <label class="input-label">Class / Section <span style="color: rgba(100, 116, 139, 0.7); font-weight: 400;">(Optional)</span></label>
+                            <input type="text" id="classSection" name="Class/Section" class="input-field" placeholder="e.g., Grade 7-A">
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Question sections
+            sections.forEach((section, index) => {
+                const stepIndex = index + 2;
+                let html = `
+                    <div id="step-${stepIndex}" class="step-content hidden">
+                        <div class="section-title">
+                            <h2>${section.title}</h2>
+                            <p>${section.subtitle}</p>
+                        </div>
+                        <div class="question-container">
+                `;
+
+                for (let i = section.start; i < section.end; i++) {
+                    const qNum = i + 1;
+                    html += `
+                        <div class="cyber-question" data-question="${qNum}">
+                            <div class="question-header">
+                                <div class="question-number">${qNum}</div>
+                                <div class="question-text">${questions[i]}</div>
+                            </div>
+                            <div class="options-grid">
+                                ${responseOptions.map(opt => `
+                                    <div>
+                                        <input type="radio" id="q${qNum}opt${opt.value}" name="Q${qNum}_Score" value="${opt.value}" required>
+                                        <label for="q${qNum}opt${opt.value}" class="radio-label">
+                                            <span class="radio-label-main">${opt.text}</span>
+                                            <span class="radio-label-sub">${opt.subtitle}</span>
+                                        </label>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `</div></div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+
+            // Review step
+            container.insertAdjacentHTML('beforeend', `
+                <div id="step-6" class="step-content hidden">
+                    <div class="completion-section">
+                        <div class="success-burst">
+                            <svg width="70" height="70" fill="white" viewBox="0 0 24 24">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h2>Congratulations! 🎉</h2>
+                        <p>
+                            You've successfully completed all <strong style="color: #10B981;">41 questions</strong>. Your comprehensive assessment report is ready to be generated.
+                        </p>
+                        <div class="completion-box">
+                            <p>Click below to generate your detailed report</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            // Add event listeners for radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const questionCard = this.closest('.cyber-question');
+                    if (questionCard) {
+                        questionCard.classList.add('answered');
+                    }
+                });
+            });
+        }
+
+        function updateProgress() {
+            const percentage = Math.round(((currentStep - 1) / (totalSteps - 1)) * 100);
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `Step ${currentStep} of ${totalSteps}`;
+            
+            // Update step indicators
+            for (let i = 1; i <= totalSteps; i++) {
+                const indicator = document.getElementById(`step-ind-${i}`);
+                indicator.classList.remove('active', 'completed');
+                
+                if (i < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (i === currentStep) {
+                    indicator.classList.add('active');
+                }
+            }
+        }
+
+        function showStep(stepIndex) {
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.add('hidden');
+            });
+            document.getElementById(`step-${stepIndex}`).classList.remove('hidden');
+
+            document.getElementById('prevButton').disabled = stepIndex === 1;
+            document.getElementById('nextButton').classList.toggle('hidden', stepIndex === totalSteps);
+            document.getElementById('submitButton').classList.toggle('hidden', stepIndex !== totalSteps);
+            
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function validateCurrentStep() {
+            const messageBox = document.getElementById('messageBox');
+            
+            if (currentStep === 1) {
+                const nameInput = document.getElementById('studentName');
+                const isValid = nameInput.value.trim() !== '';
+                if (!isValid) {
+                    showMessage('error', '⚠️ Please enter your name to continue with the assessment');
+                } else {
+                    messageBox.classList.add('hidden');
+                }
+                return isValid;
+            } else if (currentStep > 1 && currentStep < totalSteps) {
+                const currentStepElement = document.getElementById(`step-${currentStep}`);
+                const questionCards = currentStepElement.querySelectorAll('.cyber-question');
+                let allAnswered = true;
+
+                questionCards.forEach(card => {
+                    const radio = card.querySelector('input[type="radio"]');
+                    if (radio) {
+                        const questionName = radio.name;
+                        if (!document.querySelector(`input[name="${questionName}"]:checked`)) {
+                            allAnswered = false;
+                            card.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+                            card.style.background = 'rgba(239, 68, 68, 0.05)';
+                        } else {
+                            card.style.borderColor = '';
+                            card.style.background = '';
+                        }
+                    }
+                });
+
+                if (!allAnswered) {
+                    showMessage('error', '⚠️ Please answer all questions in this section before proceeding');
+                } else {
+                    messageBox.classList.add('hidden');
+                }
+                return allAnswered;
+            }
+            return true;
+        }
+
+        function nextStep() {
+            if (validateCurrentStep()) {
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    showStep(currentStep);
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function showMessage(type, content) {
+            const messageBox = document.getElementById('messageBox');
+            const icon = type === 'success' ? '✅' : '⚠️';
+            messageBox.innerHTML = `
+                <div class="neo-card">
+                    <div class="message message-${type}">
+                        <div style="font-size: 1.5rem;">${icon}</div>
+                        <div>${content}</div>
+                    </div>
+                </div>
+            `;
+            messageBox.classList.remove('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        async function submitFinalForm(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(document.getElementById('scaaredForm'));
+            const payload = {};
+            formData.forEach((value, key) => {
+                if (key.startsWith('Q') && key.endsWith('_Score')) {
+                    payload[key] = parseInt(value, 10);
+                } else {
+                    payload[key] = value;
+                }
+            });
+            
+            if (Object.keys(payload).filter(k => k.startsWith('Q')).length < 41) { 
+                const totalQAnswered = Object.keys(payload).filter(k => k.startsWith('Q')).length;
+                showMessage('error', `You've answered ${totalQAnswered} out of 41 questions. Please complete all questions.`);
+                return;
+            }
+
+            document.getElementById('submitButton').disabled = true;
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            document.getElementById('messageBox').classList.add('hidden');
+
+            try {
+                // Send data to n8n webhook
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Get the HTML report from the response
+                const htmlReport = await response.text();
+                
+                // Open the report in a new window/tab
+                const reportWindow = window.open('', '_blank');
+                if (reportWindow) {
+                    reportWindow.document.write(htmlReport);
+                    reportWindow.document.close();
+                    
+                    document.getElementById('loadingIndicator').classList.add('hidden');
+                    document.getElementById('submitButton').disabled = false;
+                    
+                    showMessage('success', '🎉 Success! Your comprehensive assessment report has been generated and opened in a new tab.');
+                } else {
+                    throw new Error('Please allow popups for this website to view your report.');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                document.getElementById('submitButton').disabled = false;
+                showMessage('error', `❌ An error occurred: ${error.message}. Please check your webhook URL and try again.`);
+            }
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            createStepIndicators();
+            renderQuestionSteps();
+            showStep(currentStep);
+            
+            document.getElementById('prevButton').addEventListener('click', prevStep);
+            document.getElementById('nextButton').addEventListener('click', nextStep);
+            document.getElementById('scaaredForm').addEventListener('submit', submitFinalForm);
+        });
+    </script>
+</body>
+</html>

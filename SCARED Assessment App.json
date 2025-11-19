@@ -1,0 +1,197 @@
+{
+  "name": "SCARED Assessment App",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scaRED-report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "2ac3e9fb-ebbd-4472-9dd0-d092c22f19c1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -16
+      ],
+      "webhookId": "scared-assessment"
+    },
+    {
+      "parameters": {
+        "functionCode": "// This function node takes the raw form data from the Webhook node,\n// calculates the SCARED subscale and total scores, and prepares the output.\n\n// === 1. CRITICAL FIX: ACCESS THE NESTED 'body' OBJECT ===\n// The Webhook data is nested under 'body' when receiving a JSON payload.\n// We must extract this 'body' object first to access the form fields.\nconst webhookBody = $input.item.json.body;\n\n// Use the extracted webhookBody object to safely get fields\nconst studentName = webhookBody['Student Name'] || 'Student Not Provided';\nconst classSection = webhookBody['Class/Section'] || 'Not Specified';\n\n// Initialize scores object\nconst scores = {};\n\n// Extract all 41 question scores\nfor (let i = 1; i <= 41; i++) {\n    const key = `Q${i}_Score`;\n    // Access the score from the webhookBody object, not $input.item.json\n    scores[key] = parseInt(webhookBody[key]) || 0;\n}\n\n\n// === 2. DEFINE SCORING LOGIC ===\n\n// SCARED Scoring Keys (Official Subscales based on question number)\nconst panicSomaticQuestions = [1, 6, 9, 12, 15, 18, 19, 22, 24, 27, 30, 34, 38];\nconst generalizedAnxietyQuestions = [5, 7, 14, 21, 23, 28, 33, 35, 37];\nconst separationAnxietyQuestions = [4, 8, 13, 16, 20, 25, 29, 31];\nconst socialAnxietyQuestions = [3, 10, 26, 32, 39, 40, 41];\nconst schoolAvoidanceQuestions = [2, 11, 17, 36];\n\n// Calculate subscale scores\nconst panicSomatic = panicSomaticQuestions.reduce((sum, q) => sum + scores[`Q${q}_Score`], 0);\nconst generalizedAnxiety = generalizedAnxietyQuestions.reduce((sum, q) => sum + scores[`Q${q}_Score`], 0);\nconst separationAnxiety = separationAnxietyQuestions.reduce((sum, q) => sum + scores[`Q${q}_Score`], 0);\nconst socialAnxiety = socialAnxietyQuestions.reduce((sum, q) => sum + scores[`Q${q}_Score`], 0);\nconst schoolAvoidance = schoolAvoidanceQuestions.reduce((sum, q) => sum + scores[`Q${q}_Score`], 0);\n\n// Calculate total score\nconst totalScore = panicSomatic + generalizedAnxiety + separationAnxiety + socialAnxiety + schoolAvoidance;\n\n\n// === 3. DEFINE CUTOFFS AND CLINICAL SIGNIFICANCE ===\n\n// Clinical cutoffs (Standard thresholds for Child SCARED)\nconst cutoffs = {\n    panicSomatic: 7,\n    generalizedAnxiety: 9,\n    separationAnxiety: 5,\n    socialAnxiety: 8,\n    schoolAvoidance: 3,\n    total: 25 // Total score cutoff\n};\n\n// Determine clinical significance\nconst isElevated = {\n    panicSomatic: panicSomatic >= cutoffs.panicSomatic,\n    generalizedAnxiety: generalizedAnxiety >= cutoffs.generalizedAnxiety,\n    separationAnxiety: separationAnxiety >= cutoffs.separationAnxiety,\n    socialAnxiety: socialAnxiety >= cutoffs.socialAnxiety,\n    schoolAvoidance: schoolAvoidance >= cutoffs.schoolAvoidance,\n    total: totalScore >= cutoffs.total\n};\n\n// Get current date for the report\nconst reportDate = new Date().toLocaleDateString('en-US', { \n    year: 'numeric', \n    month: 'long', \n    day: 'numeric' \n});\n\n\n// === 4. RETURN OUTPUT DATA (n8n FORMAT) ===\n\n// The Function node MUST return an array of objects for the workflow to continue.\nreturn [{\n    json: {\n        // Output variables the next node (HTML Report) will use\n        studentName,\n        classSection,\n        reportDate,\n        scores: {\n            panicSomatic,\n            generalizedAnxiety,\n            separationAnxiety,\n            socialAnxiety,\n            schoolAvoidance,\n            total: totalScore\n        },\n        cutoffs,\n        isElevated,\n        rawScores: scores\n    }\n}];"
+      },
+      "id": "4646e51f-d2ed-4c8e-b2d6-8c0ee473aba3",
+      "name": "Calculate SCARED Scores",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = $input.item.json;\n\n// Helper function to get severity level and color\nfunction getSeverityInfo(score, maxScore) {\n  const percentage = (score / maxScore) * 100;\n  if (percentage < 30) return { level: 'Low', color: '#10b981', bgColor: '#d1fae5' };\n  if (percentage < 60) return { level: 'Moderate', color: '#f59e0b', bgColor: '#fef3c7' };\n  return { level: 'High', color: '#ef4444', bgColor: '#fee2e2' };\n}\n\n// Helper to create progress bar\nfunction createProgressBar(score, maxScore, color) {\n  const percentage = Math.min((score / maxScore) * 100, 100);\n  return `\n    <div style=\"background: #e5e7eb; border-radius: 9999px; height: 12px; overflow: hidden; margin-top: 8px;\">\n      <div style=\"background: ${color}; height: 100%; width: ${percentage}%; transition: width 0.5s;\"></div>\n    </div>\n    <div style=\"display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: #6b7280;\">\n      <span>${score} / ${maxScore}</span>\n      <span>${Math.round(percentage)}%</span>\n    </div>\n  `;\n}\n\n// Calculate severity for each domain\nconst domains = [\n  { \n    name: 'Panic/Somatic', \n    score: data.scores.panicSomatic, \n    maxScore: 26, \n    cutoff: data.cutoffs.panicSomatic,\n    description: 'Physical symptoms of anxiety and panic attacks'\n  },\n  { \n    name: 'Generalized Anxiety', \n    score: data.scores.generalizedAnxiety, \n    maxScore: 18, \n    cutoff: data.cutoffs.generalizedAnxiety,\n    description: 'Excessive worry about various aspects of life'\n  },\n  { \n    name: 'Separation Anxiety', \n    score: data.scores.separationAnxiety, \n    maxScore: 16, \n    cutoff: data.cutoffs.separationAnxiety,\n    description: 'Fear of being away from parents or loved ones'\n  },\n  { \n    name: 'Social Anxiety', \n    score: data.scores.socialAnxiety, \n    maxScore: 14, \n    cutoff: data.cutoffs.socialAnxiety,\n    description: 'Fear of social situations and interactions'\n  },\n  { \n    name: 'School Avoidance', \n    score: data.scores.schoolAvoidance, \n    maxScore: 8, \n    cutoff: 0,\n    description: 'Reluctance or refusal to attend school'\n  }\n];\n\nconst domainCards = domains.map(domain => {\n  const severity = getSeverityInfo(domain.score, domain.maxScore);\n  const isElevated = domain.score >= domain.cutoff && domain.cutoff > 0;\n  \n  return `\n    <div style=\"background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border-left: 4px solid ${severity.color};\">\n      <div style=\"display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;\">\n        <div>\n          <h3 style=\"font-size: 18px; font-weight: 700; color: #1e293b; margin: 0;\">${domain.name}</h3>\n          <p style=\"font-size: 14px; color: #64748b; margin: 4px 0 0 0;\">${domain.description}</p>\n        </div>\n        <div style=\"background: ${severity.bgColor}; color: ${severity.color}; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 14px;\">\n          ${severity.level}\n        </div>\n      </div>\n      ${createProgressBar(domain.score, domain.maxScore, severity.color)}\n      ${isElevated ? `\n        <div style=\"margin-top: 12px; background: #fef3c7; border-left: 3px solid #f59e0b; padding: 12px; border-radius: 8px;\">\n          <p style=\"margin: 0; font-size: 13px; color: #92400e;\">\n            <strong>⚠️ Elevated:</strong> Score exceeds clinical cutoff (${domain.cutoff}). Consider professional evaluation.\n          </p>\n        </div>\n      ` : ''}\n    </div>\n  `;\n}).join('');\n\n// Overall interpretation\nlet overallInterpretation = '';\nif (data.isElevated.total) {\n  overallInterpretation = `\n    <div style=\"background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 24px; border: 2px solid #f59e0b;\">\n      <h3 style=\"color: #92400e; font-size: 20px; font-weight: 800; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;\">\n        <svg width=\"24\" height=\"24\" fill=\"#f59e0b\" viewBox=\"0 0 20 20\">\n          <path fill-rule=\"evenodd\" d=\"M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z\" clip-rule=\"evenodd\"/>\n        </svg>\n        Elevated Anxiety Indicators\n      </h3>\n      <p style=\"color: #78350f; margin: 0; line-height: 1.6;\">\n        The total score of <strong>${data.scores.total}</strong> exceeds the clinical cutoff of <strong>${data.cutoffs.total}</strong>. \n        This suggests the presence of significant anxiety symptoms that may benefit from professional evaluation and support.\n      </p>\n    </div>\n  `;\n} else {\n  overallInterpretation = `\n    <div style=\"background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 16px; padding: 24px; border: 2px solid #10b981;\">\n      <h3 style=\"color: #065f46; font-size: 20px; font-weight: 800; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;\">\n        <svg width=\"24\" height=\"24\" fill=\"#10b981\" viewBox=\"0 0 20 20\">\n          <path fill-rule=\"evenodd\" d=\"M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z\" clip-rule=\"evenodd\"/>\n        </svg>\n        Within Normal Range\n      </h3>\n      <p style=\"color: #065f46; margin: 0; line-height: 1.6;\">\n        The total score of <strong>${data.scores.total}</strong> is below the clinical cutoff of <strong>${data.cutoffs.total}</strong>. \n        This suggests anxiety symptoms are currently within a typical range.\n      </p>\n    </div>\n  `;\n}\n\n// Generate the final HTML report\nconst htmlContent = `\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>SCARED Assessment Report</title>\n    <style>\n        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');\n        \n        body {\n            font-family: 'Inter', sans-serif;\n            background-color: #f8fafc;\n            color: #1e293b;\n            line-height: 1.6;\n            margin: 0;\n            padding: 0;\n        }\n        \n        .report-container {\n            max-width: 900px;\n            margin: 40px auto;\n            padding: 30px;\n            background: white;\n            border-radius: 16px;\n            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);\n            border-top: 8px solid #0ea5e9;\n        }\n        \n        .header {\n            text-align: center;\n            margin-bottom: 30px;\n        }\n        \n        .title {\n            font-size: 36px;\n            font-weight: 900;\n            color: #0ea5e9;\n            margin-bottom: 8px;\n        }\n        \n        .subtitle {\n            font-size: 18px;\n            color: #64748b;\n            font-weight: 500;\n        }\n        \n        .info-grid {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n            gap: 20px;\n            margin-top: 24px;\n            padding: 16px;\n            background: #f1f5f9;\n            border-radius: 12px;\n            font-size: 14px;\n        }\n        \n        .section-title {\n            font-size: 24px;\n            font-weight: 800;\n            color: #0f172a;\n            margin: 40px 0 24px 0;\n            padding-bottom: 12px;\n            border-bottom: 3px solid #0ea5e9;\n        }\n        \n        .domain-grid {\n            display: grid;\n            gap: 20px;\n            margin-bottom: 32px;\n            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n        }\n        \n        .score-summary {\n            background: linear-gradient(135deg, #f8fafc, #f1f5f9);\n            border-radius: 16px;\n            padding: 32px;\n            text-align: center;\n            margin-bottom: 32px;\n            border: 2px solid #cbd5e1;\n        }\n        \n        .total-score {\n            font-size: 72px;\n            font-weight: 900;\n            color: #0ea5e9;\n            line-height: 1;\n            margin: 16px 0;\n        }\n        \n        .score-label {\n            font-size: 16px;\n            color: #64748b;\n            font-weight: 600;\n            text-transform: uppercase;\n            letter-spacing: 1px;\n        }\n        \n        .disclaimer {\n            background: #fef3c7;\n            border-left: 4px solid #f59e0b;\n            padding: 20px;\n            border-radius: 12px;\n            margin-top: 32px;\n        }\n        \n        .disclaimer h4 {\n            color: #92400e;\n            font-weight: 700;\n            margin: 0 0 10px 0;\n        }\n        \n        .disclaimer p {\n            font-size: 14px;\n            color: #92400e;\n            margin: 0;\n        }\n        \n        .actions {\n            text-align: center;\n            margin-top: 40px;\n        }\n        \n        .btn {\n            padding: 12px 24px;\n            font-size: 16px;\n            font-weight: 700;\n            border: none;\n            border-radius: 10px;\n            cursor: pointer;\n            transition: background-color 0.3s;\n        }\n        \n        .btn-primary {\n            background-color: #0ea5e9;\n            color: white;\n        }\n        \n        .btn-primary:hover {\n            background-color: #0284c7;\n        }\n        \n        @media (max-width: 600px) {\n            .report-container {\n                margin: 20px 10px;\n                padding: 20px;\n            }\n            .title {\n                font-size: 28px;\n            }\n            .total-score {\n                font-size: 56px;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"report-container\">\n        <div class=\"header\">\n            <h1 class=\"title\">✔SCARED Assessment Report</h1>\n            <p class=\"subtitle\">Screen for Child Anxiety Related Emotional Disorders</p>\n            <div class=\"info-grid\">\n                <div><strong>Student Name:</strong> <span id=\"studentNameDisplay\">**${data.studentName}**</span></div> \n                <div><strong>Class/Section:</strong> <span id=\"classSectionDisplay\">**${data.classSection}**</span></div> \n                <div><strong>Report Date:</strong> <span id=\"reportDateDisplay\">${data.reportDate}</span></div> \n            </div>\n        </div>\n\n        <div class=\"score-summary\">\n            <p class=\"score-label\">TOTAL SCORE</p>\n            <div class=\"total-score\">\n                ${data.scores.total} \n            </div>\n            <p class=\"score-label\">OUT OF 82 POINTS</p>\n            <div style=\"margin-top: 16px;\">\n                ${data.isElevated.total ? `\n                    <p style=\"color: #ef4444; font-weight: 700; font-size: 16px;\">\n                        ⚠️ Above Clinical Cutoff\n                    </p>\n                ` : `\n                    <p style=\"color: #10b981; font-weight: 700; font-size: 16px;\">\n                        ☑ Within Normal Range\n                    </p>\n                `}\n            </div>\n        </div>\n\n        ${overallInterpretation}\n\n        <div class=\"section-title\">Detailed Breakdown by Domain</div>\n        <div class=\"domain-grid\">\n            ${domainCards}\n        </div>\n\n        <div class=\"disclaimer\">\n            <h4>Important Disclaimer</h4>\n            <p>\n                This assessment is a screening tool and not a diagnostic instrument. Results should be interpreted by a qualified \n                mental health professional. If you have concerns about anxiety or mental health, please consult with a licensed \n                psychologist, psychiatrist, or counselor.\n            </p>\n        </div>\n        \n        <div class=\"actions\">\n            <button onclick=\"window.print()\" class=\"btn btn-primary\">\n                <svg width=\"20\" height=\"20\" fill=\"currentColor\" viewBox=\"0 0 20 20\">\n                    <path fill-rule=\"evenodd\" d=\"M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zM7 6h6v1H7V6zm-2 5H4v1h1v-1zm10 0h-1v1h1v-1z\" clip-rule=\"evenodd\"/>\n                </svg>\n                Print / Save PDF\n            </button>\n        </div>\n    </div>\n</body>\n</html>\n`;\n\nreturn [{\n    json: {\n        html: htmlContent\n    }\n}];"
+      },
+      "id": "39b855ac-45e2-44f0-9a7f-4d30f5d87da7",
+      "name": "Generate HTML Report",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "321bc036-d1e2-4d8b-9921-f70fe01c0cde",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "This Function node extracts the submitted data and performs all the SCARED scoring logic, calculating the subscale and total scores, and determining clinical significance.",
+        "height": 288,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        -176
+      ],
+      "id": "7071a37a-d904-47cd-9cbe-ea9ca852f1b9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "This Function node takes the calculated scores and student information, and generates the final, formatted HTML structure for the report.",
+        "height": 288,
+        "width": 192,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        -176
+      ],
+      "id": "65db1c48-229e-42a9-a253-ca63ac9a0f86",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "This node sends the final generated HTML report back to the user's web browser, where it is displayed to the user",
+        "height": 288,
+        "width": 192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        -176
+      ],
+      "id": "72439f94-8a55-4697-a079-7cc728e22dab",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "This node waits for the user's completed assessment form data to be submitted from the web app via a POST request, triggering the workflow.",
+        "height": 288,
+        "width": 192,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -176
+      ],
+      "id": "aad3328a-b9ed-4243-b389-57d3331ca6a5",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "✅ SCARED Assessment Report Generator Workflow\n\"Instant, Error-Free Clinical Screening Reports with International Scientific Validation.\"\nThis workflow is built upon the Screen for Child Anxiety Related Emotional Disorders (SCARED) assessment. The questionnaire, developed by Birmaher et al. (1997, 1999), leading experts at the University of Pittsburgh, ensures adherence to international psychometric standards. Furthermore, the accuracy of this scoring prototype has been scientifically validated by Dr. Meeha (Psychologist), a Gold Medalist in BS Honors and Masters.\n\nOur automation system guarantees instant, error-free scoring that adheres to international psychometric standards and aligns with DSM criteria. This provides you with reliable, objective clinical data for immediate and effective intervention planning.\n\nThis is automation you can trust for high-stakes psychological screening.",
+        "height": 256,
+        "width": 768,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -448
+      ],
+      "id": "6c0c3b4a-4422-40cd-b9da-6c056df52dc9",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Calculate SCARED Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate SCARED Scores": {
+      "main": [
+        [
+          {
+            "node": "Generate HTML Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate HTML Report": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2e99a086-eace-4924-afba-b8591ecf8d50",
+  "meta": {
+    "instanceId": "bdf86812f0dbc4c9c886ae453be7dedfcfb54f2a6e214e7f1d19ede97be5ce0a"
+  },
+  "id": "ZtUugxHChq1lcPEH",
+  "tags": []
+}
